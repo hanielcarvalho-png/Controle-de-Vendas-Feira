@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Controle de Vendas — Feira</title>
+  <style>
+    :root {
+      --bg: #f5f6f8;
+      --card: #fff;
+      --ink: #202632;
+      --muted: #697386;
+      --primary: #176b4d;
+      --accent: #e9f5ef;
+      --border: #e3e7eb;
+      --danger: #b43a3a;
+      --shadow: 0 3px 12px rgba(20, 32, 43, 0.06);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+
+    /* Cabeçalho */
+    header {
+      background: linear-gradient(135deg, #145b43, #22835d);
+      color: white;
+      padding: 28px 20px;
+    }
+
+    header h1 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+
+    header p {
+      margin: 6px 0 0;
+      opacity: 0.9;
+      font-size: 1rem;
+    }
+
+    /* Layout principal */
+    main {
+      max-width: 1050px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    section,
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    h2 {
+      font-size: 1.2rem;
+      font-weight: 650;
+      margin-bottom: 14px;
+      color: var(--ink);
+    }
+
+    /* Grid de métricas */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .metric {
+      background: var(--accent);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .metric small {
+      color: var(--muted);
+      display: block;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-top: 4px;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+
+    /* Formulário */
+    .formgrid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 12px;
+      align-items: end;
+    }
+
+    .formgrid .wide {
+      grid-column: span 1;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 500;
+    }
+
+    input,
+    select,
+    button {
+      font: inherit;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      width: 100%;
+      background: white;
+      color: var(--ink);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(23, 107, 77, 0.15);
+    }
+
+    button {
+      border: 0;
+      background: var(--primary);
+      color: white;
+      font-weight: 650;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      padding: 10px 16px;
+      white-space: nowrap;
+    }
+
+    button:hover {
+      background: #0f5a3f;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button.secondary {
+      background: #eef2f4;
+      color: var(--ink);
+    }
+
+    button.secondary:hover {
+      background: #dde3e7;
+    }
+
+    button.danger {
+      background: var(--danger);
+    }
+
+    button.danger:hover {
+      background: #9e2e2e;
+    }
+
+    .note {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 12px;
+    }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 14px 0;
+    }
+
+    .toolbar button {
+      width: auto;
+    }
+
+    /* Tabela */
+    .tablewrap {
+      overflow-x: auto;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 700px;
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      background: #fafbfc;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: #f8fafb;
+    }
+
+    td .smallbtn {
+      padding: 5px 10px;
+      width: auto;
+      font-size: 0.75rem;
+      border-radius: 6px;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 32px 16px;
+      font-style: italic;
+    }
+
+    /* Histórico */
+    #historySection .panel {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 14px 18px;
+      margin-bottom: 8px;
+      background: #fafbfc;
+    }
+
+    #historySection .panel b {
+      font-size: 0.95rem;
+    }
+
+    #historySection .panel .smallbtn {
+      margin-left: 8px;
+    }
+
+    /* Responsividade */
+    @media (max-width: 750px) {
+      .grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .formgrid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .formgrid .wide {
+        grid-column: 1 / -1;
+      }
+
+      header h1 {
+        font-size: 1.4rem;
+      }
+
+      main {
+        padding: 14px;
+      }
+
+      section,
+      .panel {
+        padding: 16px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .formgrid {
+        grid-template-columns: 1fr;
+      }
+
+      .formgrid .wide {
+        grid-column: 1;
+      }
+
+      .toolbar button {
+        flex: 1;
+        min-width: 120px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🧺 Controle de Vendas — Feira</h1>
+    <p>Registre vendas, acompanhe o caixa e veja seu resultado do dia.</p>
+  </header>
+
+  <main>
+    <!-- Métricas -->
+    <div class="grid">
+      <div class="metric">
+        <small>Vendas brutas</small>
+        <strong id="gross">R$ 0,00</strong>
+      </div>
+      <div class="metric">
+        <small>Quantidade de vendas</small>
+        <strong id="count">0</strong>
+      </div>
+      <div class="metric">
+        <small>Ticket médio</small>
+        <strong id="avg">R$ 0,00</strong>
+      </div>
+      <div class="metric">
+        <small>Resultado após custos</small>
+        <strong id="profit">R$ 0,00</strong>
+      </div>
+    </div>
+
+    <!-- Formulário de venda -->
+    <section>
+      <h2>Registrar venda</h2>
+      <div class="formgrid">
+        <div class="wide">
+          <label for="item">Produto / item</label>
+          <input id="item" placeholder="Ex.: 2 kg de tomate" autocomplete="off">
+        </div>
+        <div>
+          <label for="qty">Quantidade</label>
+          <input id="qty" type="number" min="0.01" step="0.01" value="1">
+        </div>
+        <div>
+          <label for="price">Preço unitário (R$)</label>
+          <input id="price" type="number" min="0" step="0.01" placeholder="0,00">
+        </div>
+        <div>
+          <label for="pay">Forma de pagamento</label>
+          <select id="pay">
+            <option>Pix</option>
+            <option>Dinheiro</option>
+            <option>Cartão</option>
+            <option>Outro</option>
+          </select>
+        </div>
+        <div>
+          <label for="cost">Custo total (R$) — opcional</label>
+          <input id="cost" type="number" min="0" step="0.01" placeholder="0,00">
+        </div>
+        <div>
+          <button onclick="addSale()">Adicionar venda</button>
+        </div>
+      </div>
+      <p class="note">O valor da venda é quantidade × preço unitário. Custo é opcional e usado para estimar resultado.</p>
+    </section>
+
+    <!-- Movimentações -->
+    <section>
+      <h2>Movimentações do dia</h2>
+      <div class="toolbar">
+        <button class="secondary" onclick="exportCSV()">Exportar CSV</button>
+        <button class="secondary" onclick="newDay()">Iniciar novo dia (arquiva os dados)</button>
+        <button class="danger" onclick="clearAll()">Apagar tudo</button>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Hora</th>
+              <th>Item</th>
+              <th>Qtd.</th>
+              <th>Unitário</th>
+              <th>Total</th>
+              <th>Pagamento</th>
+              <th>Custo</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Resumo por pagamento -->
+    <section>
+      <h2>Resumo por pagamento</h2>
+      <div id="payments" class="grid"></div>
+    </section>
+
+    <!-- Dias arquivados -->
+    <section id="historySection" style="display: none;">
+      <h2>Dias arquivados</h2>
+      <div id="history"></div>
+    </section>
+  </main>
+
+  <script>
+    // ===== Utilitários =====
+    const money = (n) => Number(n || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+    const escapeHTML = (s) =>
+      String(s).replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[c]));
+
+    // ===== Estado =====
+    let sales = JSON.parse(localStorage.getItem('feiraSales') || '[]');
+    let history = JSON.parse(localStorage.getItem('feiraHistory') || '[]');
+
+    // ===== Persistência =====
+    function save() {
+      localStorage.setItem('feiraSales', JSON.stringify(sales));
+      localStorage.setItem('feiraHistory', JSON.stringify(history));
+      render();
+    }
+
+    // ===== Ações =====
+    function addSale() {
+      const item = document.getElementById('item').value.trim();
+      const qty = Number(document.getElementById('qty').value);
+      const price = Number(document.getElementById('price').value);
+      const pay = document.getElementById('pay').value;
+      const cost = Number(document.getElementById('cost').value || 0);
+
+      if (!item || !qty || qty <= 0 || !Number.isFinite(price) || price < 0) {
+        alert('Preencha o item, a quantidade e o preço corretamente.');
+        return;
+      }
+
+      sales.push({
+        id: Date.now(),
+        time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+        item,
+        qty,
+        price,
+        pay,
+        cost,
+        total: qty * price
+      });
+
+      document.getElementById('item').value = '';
+      document.getElementById('qty').value = 1;
+      document.getElementById('price').value = '';
+      document.getElementById('cost').value = '';
+
+      save();
+      document.getElementById('item').focus();
+    }
+
+    function delSale(id) {
+      if (confirm('Remover esta venda?')) {
+        sales = sales.filter((s) => s.id !== id);
+        save();
+      }
+    }
+
+    function exportCSV() {
+      if (!sales.length) {
+        alert('Não há vendas para exportar.');
+        return;
+      }
+      const data = [
+        ['Hora', 'Item', 'Quantidade', 'Preço unitário', 'Total', 'Pagamento', 'Custo'],
+        ...sales.map((s) => [s.time, s.item, s.qty, s.price, s.total, s.pay, s.cost])
+      ];
+      const csv = data
+        .map((r) => r.map((v) => `"${String(v).replaceAll('"', '""')}"`).join(';'))
+        .join('\n');
+      const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'vendas-feira.csv';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    function newDay() {
+      if (!sales.length) {
+        alert('Não há vendas para arquivar.');
+        return;
+      }
+      if (!confirm('Arquivar vendas de hoje e começar um dia vazio?')) return;
+
+      history.unshift({
+        id: Date.now(),
+        date: new Date().toLocaleDateString('pt-BR'),
+        sales: [...sales],
+        total: sales.reduce((a, s) => a + s.total, 0)
+      });
+      sales = [];
+      save();
+    }
+
+    function restoreDay(id) {
+      const h = history.find((x) => x.id === id);
+      if (!h) return;
+      if (!confirm('Restaurar este dia para a lista atual? Isso substituirá as vendas atuais.')) return;
+      sales = [...h.sales];
+      save();
+    }
+
+    function clearAll() {
+      if (confirm('Apagar todas as vendas atuais e o histórico arquivado? Esta ação não pode ser desfeita.')) {
+        sales = [];
+        history = [];
+        save();
+      }
+    }
+
+    // ===== Renderização =====
+    function render() {
+      const total = sales.reduce((a, s) => a + s.total, 0);
+      const costs = sales.reduce((a, s) => a + s.cost, 0);
+
+      // Métricas
+      document.getElementById('gross').textContent = money(total);
+      document.getElementById('count').textContent = sales.length;
+      document.getElementById('avg').textContent = money(sales.length ? total / sales.length : 0);
+      document.getElementById('profit').textContent = money(total - costs);
+
+      // Tabela
+      const tbody = document.getElementById('rows');
+      tbody.innerHTML = '';
+      if (!sales.length) {
+        tbody.innerHTML = '<tr><td colspan="8" class="empty">Nenhuma venda registrada hoje.</td></tr>';
+      } else {
+        sales
+          .slice()
+          .reverse()
+          .forEach((s) => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+              <td>${s.time}</td>
+              <td>${escapeHTML(s.item)}</td>
+              <td>${s.qty}</td>
+              <td>${money(s.price)}</td>
+              <td><b>${money(s.total)}</b></td>
+              <td>${s.pay}</td>
+              <td>${money(s.cost)}</td>
+              <td><button class="smallbtn danger" onclick="delSale(${s.id})">Excluir</button></td>
+            `;
+            tbody.appendChild(tr);
+          });
+      }
+
+      // Resumo por pagamento
+      const sums = { Pix: 0, Dinheiro: 0, Cartão: 0, Outro: 0 };
+      sales.forEach((s) => {
+        sums[s.pay] = (sums[s.pay] || 0) + s.total;
+      });
+
+      const paybox = document.getElementById('payments');
+      paybox.innerHTML = '';
+      Object.entries(sums).forEach(([k, v]) => {
+        const d = document.createElement('div');
+        d.className = 'metric';
+        d.innerHTML = `<small>${k}</small><strong>${money(v)}</strong>`;
+        paybox.appendChild(d);
+      });
+
+      // Histórico
+      const historySection = document.getElementById('historySection');
+      const historyDiv = document.getElementById('history');
+      if (history.length) {
+        historySection.style.display = 'block';
+        historyDiv.innerHTML = history
+          .map(
+            (h) => `
+            <div class="panel">
+              <span><b>${h.date}</b> — ${money(h.total)} (${h.sales.length} vendas)</span>
+              <button class="secondary smallbtn" onclick="restoreDay(${h.id})">Ver/restaurar</button>
+            </div>`
+          )
+          .join('');
+      } else {
+        historySection.style.display = 'none';
+      }
+    }
+
+    // ===== Inicialização =====
+    render();
+  </script>
+</body>
+</html>
